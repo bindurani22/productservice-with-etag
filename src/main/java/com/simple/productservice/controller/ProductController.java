@@ -3,13 +3,11 @@ package com.simple.productservice.controller;
 import com.simple.productservice.model.Product;
 import com.simple.productservice.model.ProductRequest;
 import com.simple.productservice.service.ProductService;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +53,7 @@ public class ProductController {
     // Create new product
     @PostMapping
     public ResponseEntity<Product> create(@RequestBody ProductRequest request) {
-        if(!isValidRequest(request)) {
+        if(isValidRequest(request)) {
             return ResponseEntity.badRequest().build();
         }
         Product new_product = productService.create(request.name(), request.price());
@@ -64,11 +62,12 @@ public class ProductController {
                 .body(new_product);
     }
     //Update new product
+    @PutMapping("{id}")
     public ResponseEntity<Product> update(@PathVariable long id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @RequestBody ProductRequest request) {
 
-        if (!isValidRequest(request)) {
+        if (isValidRequest(request)) {
             return ResponseEntity.badRequest().build();
         }
         Optional<Product> updated = productService.update(
@@ -87,7 +86,7 @@ public class ProductController {
 
 
     private static boolean isValidRequest(ProductRequest request) {
-        return request.name() != null && request.price() != null;
+        return request.name() == null || request.price() == null;
     }
 
     public ResponseEntity<String> handlePreconditionFailed(ProductService.PreconditionFailedException ex) {
